@@ -1,0 +1,6 @@
+services:
+  app:
+    container_name: dotnet_example
+    build: .
+    ports:
+      - "8080:8080"
