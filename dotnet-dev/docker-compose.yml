@@ -1,0 +1,32 @@
+# A .NET dev server with hot reload, in a container. No Dockerfile needed.
+#
+#   docker compose up
+#   curl localhost:8080
+#   edit Program.cs and save: dotnet watch rebuilds, then curl again
+#
+# The first start takes a while: the SDK image is big and the app is built
+# inside the container.
+
+services:
+  web:
+    # The SDK image, not the aspnet one: we need to build, not only run
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /app
+    command: dotnet watch run --non-interactive --no-launch-profile
+    environment:
+      # Listen on all interfaces, otherwise the host can't reach the server
+      ASPNETCORE_URLS: http://+:8080
+      # Some setups don't send file change events into containers
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      # Don't try to open a browser inside the container
+      DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER: "1"
+    ports:
+      - "8080:8080"
+    volumes:
+      # Our source code: edits on the host appear in the container at once
+      - .:/app
+      # Keep the container's own build output. The host's bin and obj (Mac or
+      # Windows paths) would break the build inside the container, and the
+      # container's would break the IDE on the host.
+      - /app/bin
+      - /app/obj

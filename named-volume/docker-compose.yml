@@ -1,0 +1,23 @@
+# Named volume: Docker owns the storage, we only give it a name.
+#
+#   docker compose up -d
+#   docker compose exec db psql -U postgres -c "CREATE TABLE note (text TEXT); INSERT INTO note VALUES ('still here');"
+#   docker compose down             # containers are gone, the volume is not
+#   docker compose up -d
+#   docker compose exec db psql -U postgres -c "SELECT * FROM note;"
+#
+#   docker volume ls                # <folder>_pgdata
+#   docker compose down -v          # -v removes the volume: now the data is gone
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

@@ -1,12 +1,13 @@
 # Docker demos
 
-Demos for `03-docker.md`. One tiny ASP.NET app (`MyApp`), used by all five:
+Demos for `01-docker.md`. The first five use one tiny ASP.NET app (`MyApp`) in
+the `dotnet-app/` folder, so `cd dotnet-app` before running their commands:
 
 - `GET /` returns "Hello from Docker!"
 - `GET /visits` counts visits in PostgreSQL. Without a database it answers
   `503 No database available`, which is expected until demo 5.
 
-Files: `Dockerfile` (single stage), `Dockerfile.multistage`, `.dockerignore`,
+Files in `dotnet-app/`: `Dockerfile` (single stage), `Dockerfile.multistage`, `.dockerignore`,
 `docker-compose.yml`, `docker-compose.volumes.yml`.
 
 Ports 8080 and 5432 are used: stop other demos first.
@@ -82,6 +83,22 @@ ls data
 
 To show the opposite, `down`, delete `./data`, and `up` again: back to 1.
 
+## More compose demos
+
+Each of these folders is a self-contained demo with its own
+`docker-compose.yml`, and the commands to run are in the comments at the top of
+that file. They use ports 5432, 8080, or 5173, so run one at a time and stop
+the previous one first.
+
+| Folder | Shows |
+| :--- | :--- |
+| `named-volume/` | PostgreSQL with a named volume. `down` keeps the data, `down -v` removes it. |
+| `bind-mount/` | PostgreSQL with bind mounts: data in `./data` and an `init.sql` from the host. |
+| `env-variables/` | Variables from `.env` passed to PostgreSQL and to a tiny ASP.NET API (`${...}` interpolation and `docker compose config`). |
+| `vite-dev/` | A Vite (React) dev server in a container with hot reload. Only a compose file, no Dockerfile. |
+| `dotnet-dev/` | An ASP.NET app running with `dotnet watch` in the SDK image, with hot reload. Only a compose file, no Dockerfile. |
+| `react-multistage-build-args/` | A React app built in a Node stage and served by nginx in a second stage, with a `VITE_GREETING` build argument that comes from `.env` through the compose file. It is baked in at build time, so changing it needs `--build`. |
+
 ## Reset
 
 ```bash
@@ -89,3 +106,6 @@ docker compose -f docker-compose.volumes.yml down
 rm -rf data
 docker rm -f demo-run
 ```
+
+For the folders above, run `docker compose down -v` in each one, and delete its
+`data` folder (`bind-mount/`).

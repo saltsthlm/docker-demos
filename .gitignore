@@ -2,3 +2,5 @@
 bin/
 obj/
 data/
+node_modules/
+dist/

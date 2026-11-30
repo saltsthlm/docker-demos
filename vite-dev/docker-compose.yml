@@ -1,0 +1,22 @@
+# A Vite dev server with hot reload, in a container. No Dockerfile needed.
+#
+#   docker compose up
+#   open http://localhost:5173
+#   edit src/App.jsx and save: the browser updates without a reload
+#
+# The first start takes a while: npm install runs inside the container.
+
+services:
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    # --host: listen on 0.0.0.0, otherwise the host can't reach the server
+    command: sh -c "npm install && npm run dev -- --host"
+    ports:
+      - "5173:5173"
+    volumes:
+      # Our source code: edits on the host appear in the container at once
+      - .:/app
+      # Keep the container's own node_modules, not the host's (a Mac or
+      # Windows node_modules doesn't work on Linux)
+      - /app/node_modules

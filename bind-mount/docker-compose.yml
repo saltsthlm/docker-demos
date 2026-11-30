@@ -1,0 +1,26 @@
+# Bind mount: a folder or file on the host shows up inside the container.
+#
+#   docker compose up -d
+#   ls data                          # the database files are on the host
+#   docker compose exec db psql -U postgres -c "SELECT * FROM note;"
+#   docker compose exec db ls /docker-entrypoint-initdb.d   # the file from the host
+#
+#   docker compose down
+#   docker compose up -d             # same data: it lives in ./data
+#
+#   docker compose down
+#   rm -rf data                      # delete the folder and the data is gone
+#   docker compose up -d             # init.sql runs again on the empty folder
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5432:5432"
+    volumes:
+      # host path : container path
+      - ./data:/var/lib/postgresql/data
+      # :ro = read only for the container
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro

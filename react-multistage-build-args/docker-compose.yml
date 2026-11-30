@@ -1,0 +1,22 @@
+# Multi-stage build (Node builds the React app, nginx serves it) with a
+# build-time variable: .env -> compose -> build argument -> Vite -> the bundle.
+#
+#   docker compose up -d --build
+#   open http://localhost:8080
+#   curl -s localhost:8080/assets/*.js    # the value is in the JavaScript files
+#   docker images                         # small: only nginx and the built files
+#   docker compose exec web ls /usr/share/nginx/html
+#
+# The value is fixed when the image is built, not when the container starts:
+# change GREETING in .env, and the page stays the same until you run
+# `docker compose up -d --build` again.
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # build argument name: value from .env
+        VITE_GREETING: ${GREETING}
+    ports:
+      - "8080:80"

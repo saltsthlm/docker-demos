@@ -1,0 +1,25 @@
+# Compose reads the .env file next to this file and replaces ${...} below.
+# The containers never see .env itself, only what is listed under environment:.
+#
+#   docker compose config            # the file with all ${...} replaced
+#   docker compose up -d --build
+#   curl localhost:8080              # the API prints its environment variables
+#   docker compose exec db env | grep POSTGRES
+#
+# Change GREETING in .env, then run `docker compose up -d` again.
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+  api:
+    build: ./api
+    ports:
+      - "8080:8080"
+    environment:
+      GREETING: ${GREETING}
+      DB_NAME: ${POSTGRES_DB}
